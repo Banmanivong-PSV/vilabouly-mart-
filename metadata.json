@@ -1,0 +1,6 @@
+{
+  "name": "Vilabouly Mart",
+  "description": "ລະບົບຈັດການລາຍຮັບ-ລາຍຈ່າຍ ແລະ ຕິດຕາມຄົນຕິດໜີ້ ສໍາລັບຮ້ານສະດວກຊື້ ພ້ອມສະຫຼຸບລາຍວັນ, ລາຍເດືອນ, ລາຍປີ ແລະ ລະບົບເຂົ້າສູ່ດ້ວຍ Gmail",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

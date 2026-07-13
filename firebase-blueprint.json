@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Represents an income or expense transaction in the store",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense"],
+          "description": "Type of transaction"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the transaction in Kip"
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of income or expense"
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional description of the transaction"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "Date of transaction (YYYY-MM-DD)"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Base64 encoded or URL of transaction receipt image"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the store owner who recorded this"
+        },
+        "userName": {
+          "type": "string",
+          "description": "Display name of the store owner"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cash", "transfer"],
+          "description": "Payment method of the transaction (cash or bank transfer)"
+        },
+        "bankName": {
+          "type": "string",
+          "description": "Name of the bank if transferred"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the transaction was created"
+        }
+      },
+      "required": ["type", "amount", "category", "date", "userId", "createdAt"]
+    },
+    "Debtor": {
+      "title": "Debtor",
+      "description": "Represents a customer who has unpaid debt or credit tab in the store",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the debtor"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the debtor"
+        },
+        "totalDebt": {
+          "type": "number",
+          "description": "Sum of all borrowed amounts"
+        },
+        "remainingDebt": {
+          "type": "number",
+          "description": "Remaining debt after repayments"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unpaid", "partially_paid", "paid"],
+          "description": "Status of the debt"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the debtor profile was created"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the store owner who owns this customer connection"
+        },
+        "history": {
+          "type": "array",
+          "description": "Repayment and borrow history events"
+        }
+      },
+      "required": ["name", "totalDebt", "remainingDebt", "status", "userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Collection of all income and expense transactions"
+    },
+    "debtors/{debtorId}": {
+      "schema": "Debtor",
+      "description": "Collection of all debtors and their credit history"
+    }
+  }
+}

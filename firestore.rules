@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isUserAuthenticated(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isGuestUser(userId) {
+      return userId is string && userId.matches('^guest_[a-zA-Z0-9_]+$');
+    }
+
+    function canAccessData(userId) {
+      return isSignedIn() || isGuestUser(userId);
+    }
+
+    // Validation Helpers
+    function isValidTransaction(data) {
+      return (data.type == 'income' || data.type == 'expense')
+        && data.amount is number
+        && data.amount >= 0
+        && data.category is string
+        && data.category.size() <= 100
+        && (!('description' in data) || data.description is string && data.description.size() <= 1000)
+        && data.date is string
+        && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (!('imageUrl' in data) || data.imageUrl is string)
+        && data.userId is string
+        && data.userId.size() <= 128
+        && (!('userName' in data) || data.userName is string && data.userName.size() <= 128)
+        && (!('paymentMethod' in data) || data.paymentMethod == 'cash' || data.paymentMethod == 'transfer')
+        && (!('bankName' in data) || data.bankName is string && data.bankName.size() <= 100)
+        && data.createdAt is string;
+    }
+
+    function isValidDebtor(data) {
+      return data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 128
+        && (!('phone' in data) || data.phone is string && data.phone.size() <= 30)
+        && data.totalDebt is number
+        && data.totalDebt >= 0
+        && data.remainingDebt is number
+        && data.remainingDebt >= 0
+        && (data.status == 'unpaid' || data.status == 'partially_paid' || data.status == 'paid')
+        && data.userId is string
+        && data.userId.size() <= 128
+        && data.createdAt is string
+        && data.history is list;
+    }
+
+    // Default Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Transactions Rules
+    match /transactions/{transactionId} {
+      allow read, list: if canAccessData(resource.data.userId);
+      
+      allow create: if canAccessData(request.resource.data.userId) 
+                    && isValidTransaction(request.resource.data);
+                    
+      allow update: if canAccessData(resource.data.userId)
+                    && request.resource.data.userId == resource.data.userId
+                    && isValidTransaction(request.resource.data);
+                    
+      allow delete: if canAccessData(resource.data.userId);
+    }
+
+    // Debtors Rules
+    match /debtors/{debtorId} {
+      allow read, list: if canAccessData(resource.data.userId);
+      
+      allow create: if canAccessData(request.resource.data.userId) 
+                    && isValidDebtor(request.resource.data);
+                    
+      allow update: if canAccessData(resource.data.userId)
+                    && request.resource.data.userId == resource.data.userId
+                    && isValidDebtor(request.resource.data);
+                    
+      allow delete: if canAccessData(resource.data.userId);
+    }
+  }
+}
