@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Transaction, INCOME_CATEGORIES, EXPENSE_CATEGORIES } from '../types';
 import { formatKip, formatLaoDate, compressAndConvertToBase64, sendGmailPin } from '../utils';
-import { auth, googleProvider, signInWithPopup, getAccessToken, setAccessToken } from '../firebase';
+import { auth, googleGmailProvider, signInWithPopup, getAccessToken, setAccessToken } from '../firebase';
 import { GoogleAuthProvider } from 'firebase/auth';
 import { 
   Plus, Search, Filter, Image as ImageIcon, X, Trash2, 
@@ -195,7 +195,7 @@ export default function TransactionTab({
     setEmailSending(true);
     setEmailError(null);
     try {
-      const result = await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleGmailProvider);
       const credential = GoogleAuthProvider.credentialFromResult(result);
       if (credential?.accessToken) {
         setAccessToken(credential.accessToken);

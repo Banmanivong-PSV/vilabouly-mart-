@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Debtor, DebtRecord } from '../types';
 import { formatKip, formatLaoDate, compressAndConvertToBase64, sendGmailPin } from '../utils';
-import { auth, googleProvider, signInWithPopup, getAccessToken, setAccessToken } from '../firebase';
+import { auth, googleGmailProvider, signInWithPopup, getAccessToken, setAccessToken } from '../firebase';
 import { GoogleAuthProvider } from 'firebase/auth';
 import { 
   Users, Plus, Search, User, Phone, DollarSign, 
@@ -254,7 +254,7 @@ export default function DebtorTab({
     setEmailSending(true);
     setEmailError(null);
     try {
-      const result = await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleGmailProvider);
       const credential = GoogleAuthProvider.credentialFromResult(result);
       if (credential?.accessToken) {
         setAccessToken(credential.accessToken);

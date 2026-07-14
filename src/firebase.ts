@@ -18,8 +18,13 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app, "ai-studio-vilaboulymart-7754c00f-2b1b-480a-8fa9-69b27e3ba51e");
 
 const auth = getAuth(app);
+
+// Standard provider with basic profile scopes only - allows ANY Gmail address to sign in instantly.
 const googleProvider = new GoogleAuthProvider();
-googleProvider.addScope('https://www.googleapis.com/auth/gmail.send');
+
+// Custom provider with additional sensitive Gmail scopes - only used when admins click 'Connect Gmail' to send PINs.
+const googleGmailProvider = new GoogleAuthProvider();
+googleGmailProvider.addScope('https://www.googleapis.com/auth/gmail.send');
 
 // Cache the Google OAuth access token in-memory
 let cachedAccessToken: string | null = null;
@@ -79,4 +84,4 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   throw new Error(JSON.stringify(errInfo));
 }
 
-export { app, db, auth, googleProvider, signInWithPopup, signOut };
+export { app, db, auth, googleProvider, googleGmailProvider, signInWithPopup, signOut };
