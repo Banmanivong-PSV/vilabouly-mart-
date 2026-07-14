@@ -439,6 +439,10 @@ export default function TransactionTab({
                         <Calendar className="w-3 h-3" />
                         {formatLaoDate(tx.date)}
                       </span>
+                      <span className="text-[10px] text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-100/70 flex items-center gap-1">
+                        <User className="w-2.5 h-2.5 text-slate-400" />
+                        ພະນັກງານ: {tx.userName || 'ລະບົບ'}
+                      </span>
                       {tx.imageUrl && (
                         <span className="text-[10px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-medium flex items-center gap-0.5">
                           <ImageIcon className="w-3 h-3" />

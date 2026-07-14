@@ -647,10 +647,19 @@ export default function DebtorTab({
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-800">{selectedDebtor.name}</h3>
-                  <p className="text-xs text-slate-400 flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5" />
-                    {selectedDebtor.phone || 'ບໍ່ມີເບີຕິດຕໍ່'}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400 mt-0.5">
+                    {selectedDebtor.phone && (
+                      <span className="flex items-center gap-1">
+                        <Phone className="w-3.5 h-3.5 text-slate-400" />
+                        {selectedDebtor.phone}
+                      </span>
+                    )}
+                    {selectedDebtor.phone && <span className="text-slate-200 hidden sm:inline">|</span>}
+                    <span className="flex items-center gap-1 bg-slate-50 border border-slate-150 px-1.5 py-0.5 rounded text-[10px] text-slate-500">
+                      <User className="w-2.5 h-2.5 text-slate-400" />
+                      ຜູ້ບັນທຶກ: {selectedDebtor.userName || 'ລະບົບ'}
+                    </span>
+                  </div>
                 </div>
               </div>
               <button
@@ -880,12 +889,18 @@ export default function DebtorTab({
                         <div className="bg-slate-50/70 group-hover:bg-slate-50 p-4.5 rounded-xl border border-slate-100/80 transition space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="text-xs font-bold text-slate-700">
+                              <p className="text-xs font-bold text-slate-700 font-medium">
                                 {record.description || (record.type === 'borrow' ? 'ຕິດໜີ້ເພີ່ມ' : 'ຊຳລະໜີ້')}
                               </p>
-                              <span className="text-[10px] text-slate-400 block mt-0.5">
-                                {formatLaoDate(record.date)}
-                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                <span className="text-[10px] text-slate-400">
+                                  {formatLaoDate(record.date)}
+                                </span>
+                                <span className="text-[10px] text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-100/85 flex items-center gap-1">
+                                  <User className="w-2.5 h-2.5 text-slate-400" />
+                                  ພະນັກງານ: {record.createdBy || 'ລະບົບ'}
+                                </span>
+                              </div>
                             </div>
                             <span className={`text-xs font-extrabold ${
                               record.type === 'borrow' ? 'text-rose-600' : 'text-emerald-600'

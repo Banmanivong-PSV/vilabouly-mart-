@@ -5,7 +5,7 @@ import {
 } from 'firebase/firestore';
 import { db, auth, signOut, OperationType, handleFirestoreError, setAccessToken } from './firebase';
 import { Transaction, Debtor, DebtRecord } from './types';
-import { formatKip } from './utils';
+import { formatKip, cleanFirestoreData } from './utils';
 import Login from './components/Login';
 import DashboardStats from './components/DashboardStats';
 import TransactionTab from './components/TransactionTab';
@@ -181,12 +181,12 @@ export default function App() {
   const handleAddTransaction = async (txData: Omit<Transaction, 'id' | 'createdAt'>) => {
     if (!user) return;
     try {
-      await addDoc(collection(db, 'transactions'), {
+      await addDoc(collection(db, 'transactions'), cleanFirestoreData({
         ...txData,
         userId: user.uid,
         userName: user.displayName,
         createdAt: new Date().toISOString(),
-      });
+      }));
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, 'transactions');
     }
@@ -222,17 +222,19 @@ export default function App() {
         date: initialDate,
         description: initialDesc || 'ຕິດໜີ້ທຳອິດ',
         imageUrl: initialImage || undefined,
+        createdBy: user.displayName,
       };
 
-      const debtorDocRef = await addDoc(collection(db, 'debtors'), {
+      const debtorDocRef = await addDoc(collection(db, 'debtors'), cleanFirestoreData({
         ...cleanData,
         totalDebt: initialDebt,
         remainingDebt: initialDebt,
         status: initialDebt === 0 ? 'paid' : 'unpaid',
         userId: user.uid,
+        userName: user.displayName,
         createdAt: new Date().toISOString(),
         history: [initialRecord],
-      });
+      }));
 
       // Also create a transaction in the Income/Expense collection as an 'expense' (shop gave goods/debt)
       // or record as transaction if desired. For now, let's keep the balance sheet item separate
@@ -246,12 +248,13 @@ export default function App() {
   // Database Action: ADD DEBT RECORD (Borrow or Pay)
   const handleAddDebtRecord = async (debtorId: string, record: Omit<DebtRecord, 'id'>) => {
     const debtor = debtors.find((d) => d.id === debtorId);
-    if (!debtor) return;
+    if (!debtor || !user) return;
 
     try {
       const newRecord: DebtRecord = {
         ...record,
         id: Date.now().toString(),
+        createdBy: user.displayName,
       };
 
       const newHistory = [newRecord, ...debtor.history];
@@ -278,17 +281,17 @@ export default function App() {
       }
 
       const debtorDocRef = doc(db, 'debtors', debtorId);
-      await updateDoc(debtorDocRef, {
+      await updateDoc(debtorDocRef, cleanFirestoreData({
         totalDebt: newTotalDebt,
         remainingDebt: newRemainingDebt,
         status: newStatus,
         history: newHistory,
-      });
+      }));
 
       // If user paid back (Pay / ຊຳລະໜີ້), this is recorded as a CASH INCOME (ລາຍຮັບ) into our transactions automatically!
       // This is a brilliant full-stack workflow! When they pay back, cash enters the store.
       if (record.type === 'pay') {
-        await addDoc(collection(db, 'transactions'), {
+        await addDoc(collection(db, 'transactions'), cleanFirestoreData({
           type: 'income',
           amount: record.amount,
           category: 'ຂາຍສິນຄ້າທົ່ວໄປ',
@@ -298,7 +301,7 @@ export default function App() {
           userId: user.uid,
           userName: user.displayName,
           createdAt: new Date().toISOString(),
-        });
+        }));
       }
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `debtors/${debtorId}`);

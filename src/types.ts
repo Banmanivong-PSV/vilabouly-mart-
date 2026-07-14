@@ -20,6 +20,7 @@ export interface DebtRecord {
   date: string; // YYYY-MM-DD
   description: string;
   imageUrl?: string; // Base64 compressed proof
+  createdBy?: string; // Name of staff who created this record
 }
 
 export interface Debtor {
@@ -31,6 +32,7 @@ export interface Debtor {
   status: 'unpaid' | 'partially_paid' | 'paid';
   createdAt: string;
   userId: string;
+  userName?: string; // Name of staff who added this debtor
   history: DebtRecord[];
 }
 

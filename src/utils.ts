@@ -138,3 +138,31 @@ export async function sendGmailPin(to: string, pin: string, itemName: string, ac
 
   return await response.json();
 }
+
+/**
+ * Clean up objects and nested fields to remove `undefined` properties before writing to Firestore.
+ */
+export function cleanFirestoreData<T extends Record<string, any>>(obj: T): T {
+  const result: any = {};
+  for (const key in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      const value = obj[key];
+      if (value !== undefined) {
+        if (value && typeof value === 'object' && !Array.isArray(value) && !((value as any) instanceof Date)) {
+          result[key] = cleanFirestoreData(value);
+        } else if (Array.isArray(value)) {
+          result[key] = value.map(item => {
+            if (item && typeof item === 'object') {
+              return cleanFirestoreData(item);
+            }
+            return item;
+          });
+        } else {
+          result[key] = value;
+        }
+      }
+    }
+  }
+  return result;
+}
+
